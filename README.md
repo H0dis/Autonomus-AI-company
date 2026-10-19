@@ -234,6 +234,59 @@ This provides a global safety and cost-control mechanism.
 
 ---
 
+## Security Design
+
+Autonomus lets AI models write code, read the web and spend money, so it treats every model as untrusted. Every control below is implemented, and the key ones are covered by automated tests. The private repository keeps a security checklist that lists only what is actually in place.
+
+### Threat model
+
+| Risk | Control |
+|---|---|
+| A provider API key leaks | Keys are encrypted at rest and never returned to the frontend, written to logs, or included in error messages |
+| AI-generated code harms the host | Generated code runs only inside a locked-down container with no network access |
+| A web page injects instructions | Web content is treated as data; the model never chooses which addresses are fetched |
+| An agent goes beyond its task | Every action passes through a permission broker; each task gets only the tools it needs |
+| Runaway spending | Budgets and a company-wide ceiling are enforced before each call, including calls already in flight |
+| Nobody can tell what happened | Every human decision, agent step and model call leaves an audit record |
+
+### Secrets
+
+- Keys pasted into the UI are encrypted at rest (Fernet). Revoking a key destroys the stored secret, not just a flag.
+- A key is verified against the real provider before it is stored.
+- Agents never see a stored key. They request a capability, and the key is resolved only at call time.
+- Provider error messages are never forwarded, because some providers echo the submitted key back. Logs and traces drop or redact anything shaped like a credential.
+- Automated tests check that keys never show up in responses, logs, audit records or the execution trace.
+- The test suite runs in isolation and cannot reach real keys or real data.
+
+### Sandboxed execution
+
+- AI-generated code never runs on the host. It runs in a Docker container with no network, a read-only filesystem, all Linux capabilities dropped, no privilege escalation, a non-root user, and limits on memory, processes, CPU and runtime.
+- Model output is treated as file contents, never as a command. Only a fixed, allowlisted command is executed.
+- Generated websites are previewed in a sandboxed iframe with scripts disabled and a strict Content-Security-Policy, so a preview cannot run JavaScript or reach the network.
+- Acceptance checks run in the same sandbox, and the generated work cannot forge their results.
+
+### Prompt-injection defenses
+
+- Only tasks approved for web research can read the web. Planner, Reviewer, QA and the COO cannot.
+- The model never picks a URL. Search queries come from the plan the owner approved.
+- Nothing a page says can make Autonomus fetch another address or send data anywhere. The read tools cannot send anything.
+- The fetch guard allows http(s) only and blocks localhost, private, link-local and cloud-metadata addresses, which prevents SSRF.
+- Long-term memory stores only facts the owner provided, never model output.
+
+### Permissions and kill switch
+
+- Every action that calls a model, writes files or runs code goes through one permission broker.
+- Supervisor roles get no extra powers. The AI COO can only propose actions from a fixed list, and the server executes them only after the owner confirms.
+- A global kill switch is checked before any model call or spend. Pausing has been verified to result in zero outbound provider calls. Individual projects can also be paused.
+
+### Known limitations
+
+- There is no rate limiting yet. That is fine for a single local user, but it is required before any hosted, multi-user deployment.
+- Encryption at rest protects against leaks through git, backups, logs and other local accounts, but not against someone who already controls the user account, because the key sits beside the encrypted data on a local install.
+- Spend reservations are tracked in memory, which is correct for one API process but not yet for several.
+
+---
+
 ## Project Management
 
 Projects are organized around:
