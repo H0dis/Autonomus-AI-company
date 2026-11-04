@@ -1,608 +1,73 @@
 # Autonomus
 
-> **AI Company Operating System**  
-> A human-directed platform for coordinating specialized AI workers, projects, budgets and approvals.
+**A local-first AI operating system for a small business: an AI COO you talk to, a team of AI workers that does the work, and you approve everything that matters.**
 
-**Status:** Active Development · **Source:** Private · **Screenshots below** 
+Started September 2026 · Python (FastAPI) + TypeScript (Next.js) + SQLite · **source is private, see [Contact](#contact)**
+
+> **Status (November 2026):** v3.0.0 is complete; v4 is in progress.
 
 <p align="center">
-  <img src="images/dashboard.png" alt="Autonomus Dashboard" width="100%">
+  <img src="images/coo-chat.png" alt="The COO chat with a finished website and a proposed weekly check-in" width="100%">
 </p>
 
-## What is Autonomus?
+You tell the COO what you need ("a website for my barbershop"). It plans the work, hands it to specialized AI workers, checks every result, shows you what was made and what it cost, and then waits for your click. Nothing is final until you approve it.
 
-Autonomus turns a high-level business objective into coordinated AI work.
+## What it does today
 
-- Define an objective and budget
-- Automatically generate milestones and tasks
-- Execute work through specialized AI roles
-- Review and validate generated results
-- Keep humans in control through approvals
-- Track project and company AI spending
+- **Plans and builds**: one-page and multi-page websites, changes to a finished site, documents, small tested Python scripts, and web research with cited sources.
+- **Remembers your business**: facts you tell it (prices, hours, address) are kept in a page you can read, correct and delete. Every project works from them.
+- **Keeps you in control**: the COO *proposes*, you click. Every outward action goes through an approval gate; spending has hard limits per task, per project and per company.
+- **Shows its work**: an activity log of every action (human or AI), the model that did it, and what it cost.
+- **Pauses when it needs a person**: if a page asks for a human check, it stops and asks you instead of trying to get around it.
 
-The human acts as the CEO while Autonomus coordinates the AI workforce.
+## A short tour
 
----
+| | |
+|---|---|
+| <img src="images/memory.png" alt="What the COO knows"> | **Memory you can correct.** The owner's facts are the ground truth for every project. |
+| <img src="images/team.png" alt="Team and models"> | **The team and its cost.** Who does what, which model, how much, and how often it succeeded. |
+| <img src="images/activity.png" alt="Activity and safety"> | **An honest audit trail.** Every recorded action, in the order it happened. |
+| <img src="images/budget.png" alt="Budget"> | **Spend you can see.** Per project, per AI worker, with a hard company cap. |
+| <img src="images/generated-site.png" alt="A website the team built"> | **A result it made.** A three-page site built from the owner's facts, checked and approved. |
 
 ## How it works
 
-## How it works
-
 ```text
-                    HUMAN CEO
-                        │
-                        ▼
-              Business Objective
-                        │
-                 Budget / Mode
-                        │
-                        ▼
-                   AI COO
-                        │
-                        ▼
-                    Planner
-                        │
-                        ▼
-          Milestones + Task Breakdown
-                        │
-                        ▼
-                   Developer
-                        │
-                        ▼
-                   Reviewer
-                        │
-                        ▼
-                       QA
-                        │
-                        ▼
-               Human Approval
-                        │
-                        ▼
-                 Final Result
+You ──► COO (chat) ──► Planner ──► Researcher │ Writer │ Web Developer │ Software Developer
+                                        │
+                                        ▼
+            deterministic checks  ──►  Reviewer  ──►  QA  ──►  your approval
+        (values, sources, structure)   (needs quotes)  (independent tests)
 ```
 
-Autonomus transforms a high-level objective into milestones and tasks, assigns work to specialized AI roles and keeps the user involved at important decision points.
+- Roles are picked by capability, and a stronger model is used only when a cheaper one fails.
+- Generated code and sites run in an isolated container with no network.
+- Prices, hours and names in a result must come from you or from a source it actually read.
 
----
+## How I measured it
 
-## AI Workforce
+<p align="center">
+  <img src="images/benchmark.png" alt="Benchmark results over time" width="100%">
+</p>
 
-The current system includes several specialized roles.
+Ten real small-business jobs, each run three times on an isolated instance with real models and a fresh database. The first run passed **1 of 10**. Digging into the failures showed most were **over-literal automatic checks and information not reaching the reviewer**, not weak models, so the fixes were in the design. The run at v3.0.0 (November 2026) passed **27 of 30 (90%) at about $0.009 per job**. Single runs vary by about ±10 points, so every run is shown as it came out. At v3.0.0 the project had about 1,900 automated tests.
 
-### COO
+A separate set of research questions, kept hidden from development so the app isn't tuned to them, is used to check that improvements aren't just for one example.
 
-Acts as a coordination and strategy layer between the user and the project.
+## Search that doesn't burn money
 
-### Planner
+Web search goes to a **local meta-search engine first**, then Wikipedia, and only then to a paid API, with a monthly cap and a warning at 80%. It searches at a person's pace (a few queries, never bursts). It does **not** solve CAPTCHAs or disguise itself: when a page asks for a human check, the task waits and the owner pastes the page text in.
 
-Transforms objectives into structured milestones and executable tasks.
+## What it does not do (yet)
 
-### Developer
+It does not publish websites, send email or messages, or act outside the app. Tools it can use are read-only. It is single-user.
 
-Produces the actual work and project artifacts.
+## Where it's going
 
-### Reviewer
+**v4 is about feeling like an assistant instead of a production line:** a conversation about the whole company at any time with short answers to short messages, requests that are understood without ceremony, tools it asks you to connect with one click, a team room where you see the agents working, delegation through department heads, and later a spoken conversation.
 
-Evaluates the Developer's output and identifies problems or required changes.
+## Contact
 
-### QA
+The source code is private. If you'd like a walkthrough, a live demo, or a code review, please get in touch: **hodisflorin01@gmail.com**.
 
-Performs an additional validation step before work is considered complete.
-
-The goal is not simply to generate an answer, but to create a workflow where work can be **planned, executed, criticized, corrected and validated** before being delivered.
-
----
-
-## Workflow
-
-A typical Autonomus project follows a pipeline similar to:
-
-```text
-Objective
-   ↓
-Planning
-   ↓
-Plan Approval
-   ↓
-Milestones
-   ↓
-Tasks
-   ↓
-Development
-   ↓
-Review
-   ↓
-QA
-   ↓
-Human Approval
-   ↓
-Project Result
-```
-
-If a task fails review or receives human feedback, it can return through a rework cycle.
-
-Human feedback is passed into the next attempt, allowing the next execution to account for the reason the previous result was rejected.
-
-Loop protection is used to prevent uncontrolled repeated rework.
-
----
-
-## Cost-Aware Execution
-
-Autonomus is designed to treat model usage as an operational resource rather than an unlimited API call.
-
-Projects can operate using different execution modes:
-
-- **Economy**
-- **Balanced**
-- **Performance**
-
-The system is designed to select an appropriate AI resource based on the task instead of automatically sending every request to the most expensive model.
-
-In Economy mode, the system does not silently escalate to more expensive resources when a cheaper execution fails. It stops and requests a decision instead.
-
-Autonomus also tracks spending at both:
-
-- company level
-- project level
-
-This allows the user to understand how AI resources are being consumed across the organization.
-
----
-
-## Intelligent Model Routing
-
-Autonomus is being developed as a **multi-model system** rather than being tied to a single AI provider or model.
-
-Routing is designed around factors such as:
-
-- task type
-- AI role
-- execution mode
-- model availability
-- cost
-- execution behavior
-
-The goal is to use the **cheapest resource that is sufficiently capable for the task**, while keeping routing decisions understandable and controllable.
-
----
-
-## Human-in-the-Loop Control
-
-Autonomus is designed around controlled autonomy.
-
-The AI workforce can perform work independently, but important decisions can return to the human operator.
-
-The **Approvals** system acts as an operational inbox where the user can inspect:
-
-- what task needs attention
-- why it needs a decision
-- what was produced
-- what changed after rework
-- whether the result should be approved or sent back
-
-This makes the human CEO part of the execution loop rather than an observer outside it.
-
----
-
-## Zero-Fabrication Rules
-
-One of the project's core design principles is that AI workers should not pretend that real-world actions happened when they did not.
-
-Planner, Developer, Reviewer and QA are instructed not to invent things such as:
-
-- customers
-- meetings
-- approvals
-- emails
-- completed external actions
-
-If real external information or action is required, the system should request the required input instead of fabricating a result.
-
----
-
-## Trust Center
-
-Autonomus includes a **Trust Center** designed to make AI activity inspectable.
-
-It is separate from the operational approval workflow and focuses on areas such as:
-
-- activity history
-- audit information
-- decisions
-- permissions
-- external actions
-- explanations of what the system did and why
-
-The objective is to make autonomous behavior observable rather than opaque.
-
----
-
-## Company Control
-
-Autonomus includes company-level controls in addition to individual project controls.
-
-One important concept is:
-
-### Pause Company
-
-The company can be paused at a global level.
-
-The intended behavior is that pausing the company stops AI provider activity and prevents additional spending until execution is resumed.
-
-This provides a global safety and cost-control mechanism.
-
----
-
-## Project Management
-
-Projects are organized around:
-
-- objectives
-- milestones
-- tasks
-- dependencies
-- execution status
-- approvals
-- spending
-- results
-
-The interface is designed so that technical execution details remain available without dominating the normal user experience.
-
-The project view prioritizes:
-
-- objective
-- status
-- progress
-- budget
-- spending
-- next action
-
-while low-level execution details remain secondary.
-
----
-
-## AI Employees
-
-Autonomus represents AI workers as employees rather than raw model endpoints.
-
-Each AI employee can expose information such as:
-
-- role
-- responsibility
-- current status
-- assignment
-- cost
-- success rate
-
-Technical configuration such as model routing, permissions or provider connection details is treated as advanced configuration rather than the primary interface.
-
----
-
-## Project Results
-
-Completed project work is assembled into a dedicated **Result** view.
-
-Current result handling includes:
-
-- file preview
-- individual file download
-- complete project download as `.zip`
-
-A project is only treated as completed when its plan has been approved, all milestones have been planned and all tasks have reached a terminal state.
-
----
-
-## Current Web Development Capability
-
-One currently tested execution vertical is web development.
-
-Autonomus can generate project artifacts including:
-
-```text
-.html
-.css
-.js
-```
-
-These artifacts can move through the Developer → Reviewer → QA workflow before becoming part of the final project result.
-
----
-
-## Tested Workflow
-
-Autonomus has already been exercised through end-to-end project flows.
-
-One internal test used the objective:
-
-```text
-build me a simple presentation website for a small business
-```
-
-with:
-
-```text
-Budget: $1
-Mode: Economy
-```
-
-The resulting workflow produced:
-
-- a proportional project plan
-- one milestone
-- two tasks
-- generated project files
-- automated review
-- a rework cycle
-- propagated human feedback
-- Developer validation
-- Reviewer validation
-- QA validation
-- final project completion
-
-During the process, Reviewer detected real implementation issues and the next execution attempt incorporated the feedback.
-
----
-
-## Product Interface
-
-The current product interface is organized into several main areas.
-
-### Work
-
-- Dashboard
-- Projects
-- Tasks
-- Chat with COO
-
-### Needs You
-
-- Approvals
-
-### Company
-
-- AI Employees
-- Money
-- Integrations
-
-### Control
-
-- Trust Center
-- Settings
-
-The interface has been progressively redesigned to move away from a developer-oriented control panel toward a product that exposes complexity only when necessary.
-
----
-
-## UX Philosophy
-
-A major design goal of Autonomus is that the user should be able to quickly understand:
-
-- what is happening
-- whether a decision is required
-- what happens next
-- how much has been spent
-- where the result can be found
-
-The platform therefore separates normal operational information from advanced technical information.
-
----
-
-## Reliability and State Management
-
-Autonomus includes state synchronization designed to avoid unnecessary background work.
-
-Polling behavior adapts depending on whether:
-
-- work is actively executing
-- a milestone transition is occurring
-- the system is waiting for human input
-- no project exists
-- the project is completed
-- the browser tab is inactive
-
-Internal state-change events are also used to refresh the UI immediately after relevant mutations.
-
----
-
-## Technical Architecture
-
-Autonomus is currently built as a local-first web application.
-
-High-level architecture:
-
-```text
-Frontend
-    │
-    ▼
-Application API
-    │
-    ▼
-Orchestration Layer
-    │
-    ├── Project Engine
-    ├── Task Engine
-    ├── AI Workforce
-    ├── Model Router
-    ├── Budget Engine
-    ├── Approval System
-    ├── Permission Layer
-    ├── Audit / Trust Layer
-    └── Execution Environment
-            │
-            ▼
-       AI Providers
-```
-
-Specific implementation details are intentionally kept private while the project remains under active development.
-
----
-
-## Safety and Control Principles
-
-Autonomus is being designed around several operational principles:
-
-### Human authority
-
-The human operator remains the highest authority in the system.
-
-### Budget awareness
-
-AI execution should account for financial cost.
-
-### Explainable decisions
-
-Important system actions should be inspectable through the Trust Center.
-
-### Controlled escalation
-
-More expensive resources should not be used silently when execution policies prohibit it.
-
-### No fabricated external actions
-
-The AI workforce must distinguish between generated content and actions that actually occurred.
-
----
-
-## Current Development Focus
-
-Development currently focuses on:
-
-- multi-project workflows
-- model routing quality
-- execution reliability
-- human approvals
-- budgeting and cost control
-- provider resilience
-- auditability
-- permissions
-- onboarding
-- simplified UX
-- project result delivery
-
----
-
-## Planned Direction
-
-Several larger capabilities remain on the roadmap.
-
-### Artifact Memory
-
-Reuse previously validated project artifacts when appropriate instead of rebuilding everything from zero.
-
-Potential strategies include:
-
-- reuse
-- clone and adapt
-- rebuild
-
-### Experience Memory
-
-Use previous execution history to learn:
-
-- which models performed well
-- which strategies failed
-- which workflows were reliable
-- which execution approach is most appropriate for similar work
-
-Artifact reuse is intended to require compatibility and validity checks rather than simple text-based caching.
-
-### Marketplace
-
-A future layer for reusable capabilities and workers.
-
-### Analytics
-
-Higher-level company and execution analytics.
-
-### Deployment
-
-Direct deployment workflows for generated project results.
-
-### Accounts and Billing
-
-User accounts, authentication and subscription infrastructure.
-
----
-
-## Project Status
-
-Autonomus is under active development.
-
-The project is functional enough to execute complete AI-assisted workflows, but it is not presented as a finished production product.
-
-Current work continues around reliability, UX, orchestration quality, model routing and broader execution capabilities.
-
----
-
-## Screenshots
-
-### Dashboard
-
-![Autonomus Dashboard](images/dashboard.png)
-
-### Project Execution
-
-![Autonomus Project](images/project.png)
-
-### AI Employees
-
-![Autonomus AI Employees](images/ai-employees.png)
-
-### Trust Center
-
-![Autonomus Trust Center](images/trust-center.png)
-
----
-
-## Why I Built This
-
-Modern AI systems are extremely capable, but most interfaces still treat them as individual assistants.
-
-Autonomus explores a different model:
-
-**What happens when AI models are treated as coordinated workers inside an operating system for an entire company?**
-
-The project combines concepts from:
-
-- AI agents
-- LLM orchestration
-- software architecture
-- workflow automation
-- model routing
-- cost optimization
-- verification systems
-- human-in-the-loop control
-- product UX
-
----
-
-## Repository
-
-This repository is a **public project showcase**.
-
-The production source code, prompts, internal configuration and implementation details are maintained privately.
-
-The repository exists to document:
-
-- the project concept
-- current capabilities
-- development progress
-- product direction
-- selected screenshots and demonstrations
-
----
-
-## Development
-
-**2026 — Present**
-
-Active personal software engineering project.
-
----
-
-## License
-
-No open-source license is currently provided.
-
-The source code for Autonomus is not publicly distributed.
+&copy; 2026 Hodis Florin-Marian. All rights reserved.
