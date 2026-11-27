@@ -4,6 +4,8 @@
 
 Started September 2026 · Python (FastAPI) + TypeScript (Next.js) + SQLite · **source is private, see [Contact](#contact)**
 
+> **See it first:** the [brochure with a live demo](https://h0dis.github.io/Autonomus-AI-company/) (open it in a browser; the simulated week plays in the page).
+
 > **Status (November 2026):** v5.0.0. Delegation, the operator shift, alerts and the training ground are built and measured; the "two weeks away" test is next. [What is measured, and what is still weak](#how-i-measured-it).
 
 <p align="center">
